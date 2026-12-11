@@ -22,8 +22,6 @@ function SS = TOM(F,const,a0)
         error('TOM: fibre direction cannot be zero.');
     end
 
-    a0 = a0/norm(a0);
-
     % Kinematics
     II = eye(3);
     J  = det(F);
@@ -35,29 +33,17 @@ function SS = TOM(F,const,a0)
     J_inv23    = J^(-2/3);
     C          = F.'*F;
     C_dash     = J_inv23*C;
-    Cinv       = inv(C);
-    C_dash_inv = inv(C_dash);
 
     % Structural tensor and fibre invariant
-    A0    = a0*a0.';
+    A0    = a0(:) * a0(:).'; 
     I4bar = trace(C_dash*A0);
 
     if ~isreal(I4bar) || ~isfinite(I4bar) || I4bar <= 0
         error('TOM: invalid I4bar = %g.',I4bar);
     end
 
-    % --- kinematics & isochoric split (same as GOH)
-    II        = eye(3);
-    J         = det(F);
-    J_inv23   = J^(-2/3);
-    C         = F.'*F;
-    C_dash    = J_inv23 * C;
     Cinv      = inv(C);
-    C_dash_inv= inv(C_dash);
-
-    % --- structural tensor & invariant
-    A0    = a0(:) * a0(:).';               % 3x3
-    I4bar = trace(C_dash * A0);            % = a0·Cbar·a0
+    C_dash_inv = Cinv / J_inv23;
 
     % --- TOM piecewise coefficients A(I4bar), B(I4bar), C(I4bar), D(I4bar)
     %     (careful: C(...) named Cc to avoid clash with C=F'*F)
@@ -92,9 +78,6 @@ function SS = TOM(F,const,a0)
     %   PSI_4 = Ephi * dG/dI4bar
     % Using your provided derivative (simplified to avoid duplicate D terms):
     sqrtI4 = sqrt(I4bar);
-    if ~(I4bar > 0)
-        error('TOM: I4bar must be positive. Got %g.', I4bar);
-    end
     PSI_4 = Ephi * ( Acoef/(2*I4bar) + Cc/2 + (Bcoef/(2*sqrtI4)) + (Dcoef*log(I4bar))/(4*sqrtI4) );
 
     % --- deviatoric projection exactly like GOH

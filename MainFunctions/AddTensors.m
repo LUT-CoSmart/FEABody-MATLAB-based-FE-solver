@@ -137,7 +137,8 @@ function Body = AddTensors(Body)
         % which makes the identification of their direction easier. 
         a0 = Body.Dvec(end-6:end-4)';               % measured in brick-formed sample      
         F0f = @(q0f,xi,eta,zeta) nabla_by_xi(q0f,xi,eta,zeta)*[2/L 0 0; 0 2/H 0; 0 0 2/W]; % Gradient of brick used for fibers adjustments 
-        a0_fib=@(q0f,xi,eta,zeta) F0f(q0f,xi,eta,zeta)*a0(:);% Reshaping the fibers         
+        unit_vector = @(vector) vector / norm(vector);
+        a0_fib = @(q0f,xi,eta,zeta) unit_vector(F0f(q0f,xi,eta,zeta)*a0(:)); 
         S = @(F_,q0,q0f,xi,eta,zeta) PiolaSecondTensor(F_, Body.const, a0_fib(q0f,xi,eta,zeta));
      else % in the nonfiber version, the arguments are accepted but simply ignored
         S = @(F_,q0,q0f,xi,eta,zeta) PiolaSecondTensor(F_, Body.const);         

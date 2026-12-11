@@ -11,18 +11,18 @@ IntegrationPoints = "Gauss"; % Options: "Gauss", "Lobatto"
 [Body,Force,Boundary] = CaseProblemSet(Body,mfilename,"Standard",IntegrationPoints);  % Itegration Scheme: Poigen, Standard
 
 % ########## Create FE Model ##############################################
-ElementNumber = 10;
+ElementNumber = 2;
 Surfaces = "rectagulars";
 Body = CreateFEM(Body,ElementNumber,Surfaces); % options: triangles, rectagulars
 % % ########## Calculation adjustments ######################################
-Body.FiniteDiference= "Matlab"; % Calculation of FD: Matlab, Matlab_automatic, AceGen, Casadi
+Body.FiniteDiference= "Casadi"; % Calculation of FD: Matlab, Matlab_automatic, AceGen, Casadi
 Body.SolutionBase = "Position"; % Solution-based calculation: Position, Displacement
 Body.DeformationType = "Finite"; % Deformation type: Finite, Small
 
 Body = AddTensors(Body);
 
 % %####################### Solving ######################################## 
-steps = 20;  % sub-loading steps, a lot for non full Newton-based algorithms
+steps = 1;  % sub-loading steps, a lot for non full Newton-based algorithms
 titertot=0; 
 
 Body = CreateBC(Body, Force, Boundary); % Application of Boundary conditions

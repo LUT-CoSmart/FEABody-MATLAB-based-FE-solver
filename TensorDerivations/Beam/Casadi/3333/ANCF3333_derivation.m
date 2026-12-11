@@ -70,6 +70,11 @@ F0f = jacobian(r0f,xiv) * [2/L 0 0; 0 2/H 0; 0 0 2/W]; % Gradient of brick (dF_0
 % Green-Lagrange strain
 E = 0.5*(F'*F-I);
 
+%  Right Cauchy–Green
+C = F'*F;
+J = det(F);
+C_isochoric = J^(-2/3) * C; 
+
 if strcmp(Material, 'KS')
     Young = Dvec(1);
     Poisson = Dvec(2);
@@ -82,8 +87,7 @@ elseif strcmp(Material, 'Neo')
     % Material  parameters
     mu = Dvec(1);
     d  = Dvec(2);    
-    I1  = trace(F'*F);
-    J  = det(F);
+    I1  = trace(C_isochoric);
     Psi = mu/2 * (I1 - 3) + 1/d*(J-1)^2;
 elseif strcmp(Material, 'GOH')   
     c10 = Dvec(1);
@@ -94,12 +98,10 @@ elseif strcmp(Material, 'GOH')
     a0_fib = F0f*a0(:); % adjustments in the possible pre-twist 
     d = Dvec(8);
     
-    C = F'*F;
-    I1  = trace(C);
-    J  = det(F);
-    I4 = a0_fib' * C * a0_fib;
+    I1  = trace(C_isochoric);
+    I4 = a0_fib' * C_isochoric * a0_fib;
     I4 = kappa*I1 + (1 - 3*kappa) * I4 - 1; 
-    Psi = c10/2 * (I1 - 3) + k1/(2*k2) * (exp(k2*I4^2) - 1) + 1/d*(J-1)^2; 
+    Psi = c10 * (I1 - 3) + k1/(2*k2) * (exp(k2*I4^2) - 1) + 1/d*(J-1)^2; 
 elseif  strcmp(Material, 'TOM')   
     muphi = Dvec(1);
     Ephi  = Dvec(2);
@@ -111,11 +113,9 @@ elseif  strcmp(Material, 'TOM')
     a0_fib = F0f*a0(:);
     
     d = Dvec(9);
-    
-    C  = F.' * F;
-    I1 = trace(C);
-    J  = det(F);
-    I4 = a0_fib.' * C * a0_fib;
+
+    I1  = trace(C_isochoric);
+    I4 = a0_fib.' * C_isochoric * a0_fib;
     
     
     %% Denominators
