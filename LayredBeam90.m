@@ -47,7 +47,7 @@ Body2 = AddTensors(Body2);
 % ########## Boundary Conditions ##########################################
 % Body1 
 % Force (applied locally, shift and curvature are accounted automaticaly)
-Force1.Maginutude.Z =-2e9;
+Force1.Maginutude.Z =-5e8;
 Force1.Position.X = Body1.Length.X / 2 ;  % Elongation
 
 % Boundaries (applied locally, shift and curvature are accounted automaticaly)
@@ -73,14 +73,14 @@ Boundary2.Type = "full"; % there are several types: full, reduced, positions, no
 % ########## Contact characteristics ######################################
 ContactFiniteDiference = "Matlab_automatic";  % Options: "Matlab", "Matlab_automatic"
 % TODO: rotation affects Nitsche
-ContactType = "Penalty"; % Options: "None", "Penalty", "NitscheLin", "Nitsche" 
-ContactVariable = 2e9;
+ContactType = "Nitsche"; % Options: "None", "Penalty", "Nitsche" 
+ContactVariable = 1e8;
 
 Body1.ContactRole = "slave"; % Options: "master", "slave"
 Body2.ContactRole = "master";
 
 % ####################### Solving ######################################## 
-steps = 20;  % sub-loading steps
+steps = 10;  % sub-loading steps
 titertot=0;  
 Re= 10^(-4);                   % Stopping criterion for residual
 imax= 50;                     % Maximum number of iterations for Newton's method 

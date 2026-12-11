@@ -59,14 +59,14 @@ Boundary2.Type = "full"; % there are several types: full, reduced, positions, no
 
 % ########## Contact characteristics ######################################
 ContactFiniteDiference = "Matlab_automatic";  % Options: "Matlab", "Matlab_automatic"
-ContactType = "Nitsche"; % Options: "None", "Penalty", "Nitsche" 
-ContactVariable = 1e8;
+ContactType = "Penalty"; % Options: "None", "Penalty", "Nitsche" 
+ContactVariable = 5e8;
 
 Body1.ContactRole = "slave"; % Options: "master", "slave"
 Body2.ContactRole = "master";
 
 % ####################### Solving ######################################## 
-steps = 20;  % sub-loading steps
+steps = 40;  % sub-loading steps
 titertot=0;  
 Re= 10^(-4);                   % Stopping criterion for residual
 imax= 40;                     % Maximum number of iterations for Newton's method 
@@ -94,10 +94,6 @@ for i=1:steps
 
     Fext = [Fext1; Fext2];
 
-    %  a * E*h mesh dependency 
-    % alpha = 1e-2;
-    % ContactVariable = alpha * min([max(Body1.Dvec) max(Body2.Dvec)]) * max([Body1.Length.Ln Body2.Length.Ln]); 
-    
     for lambda = lambdaList
 
         if lambda < 1

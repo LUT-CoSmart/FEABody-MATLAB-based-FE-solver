@@ -15,8 +15,7 @@ function [PointsToProject,isoData,mask,pointNormals] = SelectingProjectedPoints(
     [face_mean_projected,face_normals_projected] = getFaceCenterAndNormals(facesToProject,PointsToProject);
 
     % Closest node to each face center
-    [NodeInx,Distance] = knnsearch( ...
-        Nodes,face_mean_projected,'K',1);
+    [NodeInx,Distance] = knnsearch(Nodes,face_mean_projected,'K',1);
 
     ClosestNodesFace = Nodes(NodeInx,:);
 

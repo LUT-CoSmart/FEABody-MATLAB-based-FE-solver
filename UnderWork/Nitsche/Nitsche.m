@@ -12,46 +12,27 @@ function [Fcont_loc, Ftarg_loc, DOFs_cont, DOFs_targ, Xi_cont, Xi_targ] = Nitsch
         gap = Data.Gap; % it is negative value
 
         Normal_targ =  Data.NormalProjected';
-        Normal_cont =  Data.ContactPointNormals';      
-     
-        % Penalty
-        % Ftarg_loc =  penalty * gap * Normal_targ; % normal outward, but gap is negative
-        % Fcont_loc =  penalty * gap * Normal_cont; % normal outward, but gap is negative 
-
-        % Nitsche part  
-        % h_targ = max(struct2array(TargetBody.Length));
-        % nabla_gap = Data.nabla_Gap;
-        % nabla_Normal = Data.nabla_Normals;
-                
-        q_targ= TargetBody.q(DOFs_targ);
-        q0_targ= TargetBody.q0(DOFs_targ);
-        q0f_targ= TargetBody.q0f(DOFs_targ);
-        u_targ= TargetBody.u(DOFs_targ); 
-        F_targ = TargetBody.F(q_targ,q0_targ,u_targ,Xi_targ(1),Xi_targ(2),Xi_targ(3));         
-        S_targ = TargetBody.S(F_targ,q0_targ,q0f_targ,Xi_targ(1),Xi_targ(2),Xi_targ(3));
-        Sigma_targ = TargetBody.Sigma(F_targ,S_targ);      
-        Sigma_targ_nn = Normal_targ' * Sigma_targ * Normal_targ;
+        %Normal_cont =  -Normal_targ;      
+        Normal_cont =  Data.ContactPointNormals'; 
         
-        q_cont= ContactBody.q(DOFs_cont);
-        q0_cont= ContactBody.q0(DOFs_cont); 
-        q0f_cont= ContactBody.q0f(DOFs_cont); 
-        u_cont= ContactBody.u(DOFs_cont);
-        F_cont = ContactBody.F(q_cont,q0_cont,u_cont,Xi_cont(1),Xi_cont(2),Xi_cont(3)); 
-        S_cont = ContactBody.S(F_cont,q0_cont,q0f_cont,Xi_cont(1),Xi_cont(2),Xi_cont(3));                        
-        Sigma_cont = ContactBody.Sigma(F_cont,S_cont);
-        Sigma_cont_nn = Normal_cont' * Sigma_cont * Normal_cont;    
-              
+        % Nitsche part  
+        [Sigma_n_targ,Sigma_nn_targ,~,nabla_Sigma_nn_targ] = NablaStressNN(TargetBody,DOFs_targ,Normal_targ,Xi_targ);
+        [Sigma_n_cont,Sigma_nn_cont,~,nabla_Sigma_nn_cont] = NablaStressNN(ContactBody,DOFs_cont,Normal_cont,Xi_cont);
+
         PointSurface = Data.ContactBodyPointSurface;
-        Sigma_nn_avg = 0.5 * (Sigma_cont_nn + Sigma_targ_nn)* PointSurface;
+        Sigma_nn_avg = 0.5 * abs(Sigma_nn_cont + Sigma_nn_targ)* PointSurface;
+
+        coef = 0*gap * 0.5 * sign(Sigma_nn_cont + Sigma_nn_targ) * PointSurface;
+        
+        nablaN_contT = Data.nablaNormals_contact';
+        nablaN_targT = Data.nablaNormals_projected';
         
         % Nitsche contact-pressure trial value.
-        trial = Sigma_nn_avg+ penalty*gap;
-        %trial =  Sigma_nn_avg - penalty*gap;
-        %trial =   penalty*gap;
+        trial = Sigma_nn_avg + penalty*gap;
         if trial < 0
             p_contact = trial;        
-            Fcont_loc = p_contact * Normal_cont;
-            Ftarg_loc = p_contact * Normal_targ;
+            Fcont_loc = -p_contact * Normal_cont + coef*(nabla_Sigma_nn_cont + 2*nablaN_contT*Sigma_n_cont);
+            Ftarg_loc = -p_contact * Normal_targ + coef*(nabla_Sigma_nn_targ + 2*nablaN_targT*Sigma_n_targ);
         end
                 
 

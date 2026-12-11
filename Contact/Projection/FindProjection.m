@@ -35,27 +35,12 @@ function [Outcome,Inside] = FindProjection(BodyToProject, Body)
                                     'ContactPointNormals',[]), n, 1); % prelocation
 
             FaceNormal = projected_normals(Inside,:);   
-            % Surfaces = Body.BodySurfaceType;
-            % highlight_face = faces(projected_faces, :); % Get the vertex indices of the selected face
-            % Face = highlight_face(Inside,:);
 
             
-
             for i = 1:n        
                 qk=q(xloc(idxInside(i),:)); % current element number
           
                 isoCoordinates = FindIsoCoord(Shape,nabla_by_xi,qk,project_pts(i,:));
-
-                % patch area where the point is projected to (to calculate contact stresses?)                
-                % A =  SurfacePoints(Face(i,1),:)';
-                % B =  SurfacePoints(Face(i,2),:)';
-                % C =  SurfacePoints(Face(i,3),:)';
-                % if Surfaces == "triangles"
-                %     Area = 0.5 * norm( cross(B - A, C - A) );
-                % else
-                %     D =  SurfacePoints(Face(i,4),:)';
-                %     Area = 0.5 * norm(cross(B - D, C - A));
-                % end
 
                 % Store the results
                 Outcome(i).PointProjected      = project_pts(i,:); 

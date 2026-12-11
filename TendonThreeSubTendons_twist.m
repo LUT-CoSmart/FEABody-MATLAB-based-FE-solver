@@ -169,7 +169,7 @@ for i=1:steps
 
         K = Kc + Ke;
 
-        ff =  Fe - Fext + Fc;
+        ff =  Fe - Fext - Fc;
 
         %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
         % Calculations

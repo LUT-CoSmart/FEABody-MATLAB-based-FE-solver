@@ -14,23 +14,21 @@ function [Fcont, Ftarg, Gap] = ContactSlaveMaster(ContactBody,TargetBody,Contact
           Ftarg = zeros(TargetBody.TotalDofs,1);
         
           %% TODO: adding the bounding boxing to check the contact at the first place  
-
-          % ProjectionNitsche
-
           [Outcome,Inside] = FindProjection(ContactBody, TargetBody);
 
           % Checking the contact presence
           if ~isempty(Outcome)
-                
-             
+                            
              if isequal(ContactType, @Nitsche)    
-               ContactBodyPointSurface = SurfacePointArea(ContactBody, ContactBody.q); 
+               ContactBodyPointSurface = SurfacePointArea(ContactBody, ContactBody.q); % it includes all surface points
                ContactBodyPointSurface= ContactBodyPointSurface(Inside);
-               Outcome  = GapGradient(TargetBody, Outcome);  
-               for i = 1:numel(Outcome)
+               for i = 1:numel(Outcome) % unification procedure
                     Outcome(i).ContactBodyPointSurface = ContactBodyPointSurface(i);
                end
-            end
+               Outcome = NablaNormal(TargetBody,Outcome); % Using closest-point contact projection:
+                                                          % the projected master point and slave point is normal to 
+                                                          % the master (tagret) surface.
+             end
 
              for i = 1:numel(Outcome)  % loop over all points
                  

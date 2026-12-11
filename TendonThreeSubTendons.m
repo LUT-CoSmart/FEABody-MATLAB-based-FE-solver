@@ -32,12 +32,14 @@ Body3.Shift.Y = Body3.CSCenterY;
 Body3.Shift.Z = Body3.CSCenterZ;
 
 % ########## Create FE Models #############################################
+Surfaces = "rectangulars"; % options: triangles, rectangulars
+
 ElementNumber1 = 1;
-Body1 = CreateFEM(Body1,ElementNumber1);
+Body1 = CreateFEM(Body1,ElementNumber1,Surfaces);
 ElementNumber2 = 1;
-Body2 = CreateFEM(Body2,ElementNumber2);
+Body2 = CreateFEM(Body2,ElementNumber2,Surfaces);
 ElementNumber3 = 1;
-Body3 = CreateFEM(Body3,ElementNumber3);
+Body3 = CreateFEM(Body3,ElementNumber3,Surfaces);
 
 % ########## Calculation adjustments ######################################
 Body1.FiniteDiference= "AceGen"; % Calculation of FD: Matlab, AceGen

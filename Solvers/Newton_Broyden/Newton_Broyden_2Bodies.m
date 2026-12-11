@@ -12,7 +12,7 @@ function [u_bc,deltaf,Gap] = Newton_Broyden_2Bodies(ii, Body1,Body2,ContactType,
          [~,Fc,Gap] = Contact(Body1,Body2,ContactType,ContactVariable,ContactFiniteDiference,CalculateStiffness); % Contact forces
          
          Fe = [Fe1; Fe2];
-         ff =  Fe - Fext - Fc; % Fc as external force
+         ff =  Fe - Fext + Fc; 
          ff_bc = ff(bc);
 
          if ii == 1
