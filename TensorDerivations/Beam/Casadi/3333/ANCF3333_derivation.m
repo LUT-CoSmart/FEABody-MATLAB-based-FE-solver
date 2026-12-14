@@ -3,7 +3,7 @@ clc, clear, close all;
 import casadi.*
 
 ElementName = 'ANCF3333';
-Material = 'GOH';
+Material = 'TOM';
 
 if strcmp(Material, 'KS') || strcmp(Material, 'Neo')
     Dvec = SX.sym('p', 5, 1); % Vector of parameters of KS: [E, nu, H, W, L]
@@ -112,7 +112,8 @@ elseif  strcmp(Material, 'TOM')
     
     a0     = Dvec(6:8);
     a0_fib = F0f*a0(:);
-    
+    a0_fib = a0_fib/norm(a0_fib);
+
     d = Dvec(9);
 
     I1  = trace(C_isochoric);
