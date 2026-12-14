@@ -51,7 +51,7 @@ function [u_bc,deltaf,Gap] = Newton_Krylov_2Bodies(ii, Body1,Body2,ContactType,C
 
             [~,Fcv,Gap] = Contact(Body1,Body2,ContactType,ContactVariable,ContactFiniteDiference,false); % Contact forces
                                         
-            g = (Fev - Fe - Fcv + Fc) / h;
+            g = (Fev - Fe + Fcv - Fc) / h;
 
             Body1.q = q1_backup; % restore
             Body2.q = q2_backup; % restore

@@ -22,7 +22,7 @@ Body.DeformationType = "Finite"; % Deformation type: Finite, Small
 Body = AddTensors(Body);
 
 % %####################### Solving ######################################## 
-steps = 1;  % sub-loading steps, a lot for non full Newton-based algorithms
+steps = 20;  % sub-loading steps, a lot for non full Newton-based algorithms
 titertot=0; 
 
 Body = CreateBC(Body, Force, Boundary); % Application of Boundary conditions

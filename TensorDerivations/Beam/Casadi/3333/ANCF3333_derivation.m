@@ -3,7 +3,7 @@ clc, clear, close all;
 import casadi.*
 
 ElementName = 'ANCF3333';
-Material = 'TOM';
+Material = 'GOH';
 
 if strcmp(Material, 'KS') || strcmp(Material, 'Neo')
     Dvec = SX.sym('p', 5, 1); % Vector of parameters of KS: [E, nu, H, W, L]
@@ -96,6 +96,7 @@ elseif strcmp(Material, 'GOH')
     kappa = Dvec(4);
     a0 = Dvec(5:7);     % fibers measured in a straght brick sample, 
     a0_fib = F0f*a0(:); % adjustments in the possible pre-twist 
+    a0_fib = a0_fib/norm(a0_fib);
     d = Dvec(8);
     
     I1  = trace(C_isochoric);
